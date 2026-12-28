@@ -1,9 +1,0 @@
-{
-  "databases":[{"id":"X","query":"title:thermal coating","status":"ok"},{"id":"E","query":"TITLE_ABS:coating","status":"ok"}],
-  "priority":{"title":["X","E"],"year":["E","X"]},
-  "rows":[
-    {"id":"x1","db":"X","at":"X/items/0","raw":{"title":["Thermal coating"],"DOI":"10.1234/coat","issued":{"date-parts":[[2024]]},"author":[{"family":"Lin","given":"Yu"}]}},
-    {"id":"e7","db":"E","at":"E/result/7","raw":{"title":"Thermal coating","doi":"https://doi.org/10.1234/COAT","pubYear":"2025","journalTitle":"Surface Notes"}},
-    {"id":"e9","db":"E","at":"E/result/9","raw":{"title":"Thermal coating","pubYear":"2021","pmid":"120"}}
-  ]
-}
