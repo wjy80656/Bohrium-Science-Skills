@@ -6,12 +6,12 @@
 
 | 工具 | 任务 | 核心方法 |
 |---|---|---|
-| [Screen Ledger](01-literature-retrieval/01-screen-ledger/) | 文献筛选与智能排序 | 条件判定与排名敏感性 |
-| [Index Weave](01-literature-retrieval/02-index-weave/) | 多数据库联合检索 | 标识约束归并与字段冲突追踪 |
-| [Window Watch](01-literature-retrieval/03-window-watch/) | 最新文献发现与追踪 | 分库水位与可重放事件键 |
-| [Recall Map](01-literature-retrieval/04-recall-map/) | 检索覆盖率与遗漏分析 | 独立分母与补检边际收益 |
-| [Evidence Grid](01-literature-retrieval/05-evidence-grid/) | 文献研究质量评价 | 设计适配与逐句证据核对 |
-| [Claim Atlas](01-literature-retrieval/06-claim-atlas/) | 专利与技术文献检索 | 号码、技术要素与版本对照 |
+| [Screen Ledger](01-literature-retrieval/01-screen-ledger/) | 文献筛选与智能排序 | 证据判定、名次区间与独立排序对照 |
+| [Index Weave](01-literature-retrieval/02-index-weave/) | 多数据库联合检索 | 响应页解析、标识冲突隔离与字段补全 |
+| [Window Watch](01-literature-retrieval/03-window-watch/) | 最新文献发现与追踪 | 时间窗、批次断点与提醒优先级 |
+| [Recall Map](01-literature-retrieval/04-recall-map/) | 检索覆盖率与遗漏分析 | 固定参考集、补检收益与逐轮移除对照 |
+| [Evidence Grid](01-literature-retrieval/05-evidence-grid/) | 文献研究质量评价 | 证据定位、复核分歧与等级敏感性 |
+| [Claim Atlas](01-literature-retrieval/06-claim-atlas/) | 专利与技术文献检索 | 号码核验、单项要素矩阵与优先权对照 |
 
 Each directory is a standalone skill. Open its method notes and run the example from the skill directory.
 
@@ -20,7 +20,7 @@ Each directory is a standalone skill. Open its method notes and run the example 
 在仓库根目录执行。Python 3.9+，Windows 可使用 `python` 代替 `python3`。将示例输出保存在工作目录，避免改动工具本身。
 
 ```sh
-python3 -B -m unittest discover -s tests -p test_retrieval.py
+python3 -B -m unittest discover -s tests
 cd 01-literature-retrieval/04-recall-map
 python3 -B recall.py example.json report.json
 ```

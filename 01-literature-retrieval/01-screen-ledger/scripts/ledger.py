@@ -1,4 +1,4 @@
-"""Screen Ledger 2.0: deterministic accounting for an agent's evidence judgments."""
+"""Screen Ledger 2.1: deterministic accounting for an agent's evidence judgments."""
 import argparse
 import json
 import re
@@ -100,7 +100,7 @@ def assess(row, must, prefer, base):
 
 def run(plan, base=Path('.')):
     source.cache_clear()
-    require(text(plan.get('question')) and text(plan.get('case_id')), 'need question and case_id')
+    require(text(plan.get('question')) and (text(plan.get('case_id')) or type(plan.get('case_id')) is int), 'need question and case_id')
     must, prefer = plan['must'], plan.get('prefer', [])
     require(isinstance(must, list) and must and isinstance(prefer, list), 'need nonempty must list; prefer is a list')
     unique(must + prefer, 'criteria')

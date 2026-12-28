@@ -33,6 +33,12 @@ python3 -B /skills/weekly-skill/merge.py work.json report.json
 
 该工具归并已取得的响应，不发请求。`review`、`invalid` 和失败库先复核再发布；同名提示不覆盖拼写差异。将输入行逆序重跑，比较代表 ID 和选中值；再移除一个库检验独有项。
 
+### 原始响应与跨库补全
+
+保留 `databases` 中的实际检索式和状态。除 `rows` 外，可传 `pages` 数组，每页含 `id,db,at,status,format,body`；`at` 填原文件路径，`body` 直接放已获准的响应对象。`crossref` 接受 `message.items` 或单条 `message`，`europepmc` 读取 `resultList.result`。同一页不要同时手工拆行。行 ID 为 `页ID:零基序号`，证据定位追加原始 JSON 指针。未知结构进入 `failed_pages`，成功返回空数组则是零命中。不要将两者合并。
+
+对照 `additional_ids`（相对该库由其他库补充的作品）和 `fields_from_other_databases`（已有作品补齐的字段）。若同一原行的 DOI 或 PMID 别名冲突，保留候选值，暂停该行自动归并。按原响应核对再重跑。最后核算各库的原行数、代表集并集与每个簇的成员数；不把补齐字段数当作新增论文数。
+
 ## 交付与读回
 
 `report.json` 是复算中间件，不替代正式交付。按题面组装完整 `result.json` 及所需表格。将各项关键结论绑定到原始 ID、可访问的文件路径与字段、页码或表格单元；分别列明范围、实际执行的查询或检查、已完成项、未决项、修订前后和下一步。空结果、材料缺失、权限受限、无法判断、运行失败要分开表示。无证据保留未知。只给有观测依据的数字；比较应固定输入、规则、预算及分母，列前后差集和仍无法解决的问题。
