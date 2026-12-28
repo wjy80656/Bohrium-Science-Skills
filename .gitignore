@@ -1,0 +1,13 @@
+# Keep local materials out of published skills.
+.env*
+api.txt
+api
+*.key
+*.pem
+*.jsonl
+*.zip
+__pycache__/
+*.pyc
+hits.json
+ledger.json
+checks/

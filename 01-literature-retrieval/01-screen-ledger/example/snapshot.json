@@ -1,0 +1,10 @@
+{
+  "queries":[{"id":"q1","raw":"(mirror OR reflector) AND dust", "fields":["title","abstract"],"all":[["mirror","reflector"],["dust"]]}],
+  "docs":[
+    {"id":"A","title":"Mirror dust study","abstract":"Field mirror trial; dust reduced after cleaning by 8%."},
+    {"id":"B","title":"Mirror dust cleaning field trial: a review","abstract":"Review only; no original observations."},
+    {"id":"C","title":"Cleaning reflectors","abstract":"Outdoor reflector experiment: particulate deposits fell after washing."},
+    {"id":"D","title":"Dust on a mirror"},
+    {"id":"Z","title":"Mirror dust study","abstract":"Field mirror trial; dust reduced after cleaning by 8%.","copy_of":"A"}
+  ]
+}
