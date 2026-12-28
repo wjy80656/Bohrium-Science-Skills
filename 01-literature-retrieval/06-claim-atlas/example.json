@@ -1,0 +1,9 @@
+{
+ "records":[
+  {"id":"P1","kind":"patent","access":"open","at":"bundle/A p1","title":"Thermal shield","numbers":[{"role":"publication","value":"XX 001234 A1","at":"A cover"}],"claims":[{"no":"1","at":"A p4 claim 1","version":"A1","text":"A shield with a porous layer."}]},
+  {"id":"P2","kind":"patent","access":"metadata","at":"bundle/B p1","title":"Thermal shield","numbers":[{"role":"grant","value":"XX 001234 B2","at":"B cover"}]},
+  {"id":"T1","kind":"paper","access":"open","at":"library/3","title":"Porous thermal barriers"}
+ ],
+ "queries":[{"mode":"number","id":"N","role":"publication","value":"XX-001234-A1"},{"mode":"topic","id":"T","fields":["title","claim"],"all":[["thermal"],["porous"]]}],
+ "edges":[{"id":"L","a":"P2","b":"P1","type":"cites","at":"B references, entry 1"}]
+}

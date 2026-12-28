@@ -1,0 +1,7 @@
+{
+ "version":"panel-1","scope":"Field studies of surface deposits",
+ "reference":[{"id":"A","include":true,"why":"outdoor monitoring","at":"panel/1"},{"id":"B","include":true,"why":"deposit sampling","at":"panel/2"},{"id":"C","include":true,"why":"field comparison","at":"panel/3"}],
+ "docs":[{"id":"x1","db":"X","at":"X/1","ref":"A","match":"paper id A","title":"Dust on panels"},{"id":"x2","db":"X","at":"X/2","ref":"B","match":"paper id B","title":"Particulate deposits"},{"id":"x3","db":"X","at":"X/3","title":"Dust simulation"}],
+ "queries":[{"id":"Q1","phase":"base","status":"ok","db":"X","raw":"title:dust","fields":["title"],"all":[["dust"]]},
+ {"id":"Q2","phase":"supplement","status":"ok","db":"X","raw":"title:(dust OR deposits)","fields":["title"],"all":[["dust","deposits"]]}]
+}

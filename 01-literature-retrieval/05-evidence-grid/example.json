@@ -1,0 +1,17 @@
+{
+ "version":"field-1",
+ "rubric":[
+  {"id":"D","domain":"design","test":"Is the unit of observation explicit?","critical":true},
+  {"id":"E","domain":"evidence","test":"Is dispersion reported?","critical":true},
+  {"id":"B","domain":"bias","test":"Does selection restrict generalization?","critical":false},
+  {"id":"R","domain":"reporting","test":"Is the endpoint defined?","critical":false}
+ ],
+ "papers":[{"id":"P","design":"field survey","access":"methods and table",
+  "segments":[{"id":"M","at":"p.2 Methods","text":"Only roadside panels were sampled. The observation unit was one panel."},{"id":"T","at":"p.3 Table 1","text":"Dust mass per panel (mg), mean 4.2."}],
+  "assessments":[
+   {"id":"D","risk":"low","why":"unit specified","impact":"denominator can be interpreted","evidence":[{"segment":"M","quote":"unit was one panel"}]},
+   {"id":"E","risk":"unclear","why":"mean alone","impact":"precision uncertain","searched":"Table 1 and methods","next":"check dispersion in supplement"},
+   {"id":"B","risk":"possible","why":"sampling frame restricted","impact":"other locations may differ","evidence":[{"segment":"M","quote":"Only roadside panels were sampled"}]},
+   {"id":"R","risk":"low","why":"quantity and unit present","impact":"endpoint interpretable","evidence":[{"segment":"T","quote":"Dust mass per panel (mg)"}]}
+  ]}]
+}
