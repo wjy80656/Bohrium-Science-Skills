@@ -11,3 +11,5 @@ __pycache__/
 hits.json
 ledger.json
 checks/
+audit.json
+review.md

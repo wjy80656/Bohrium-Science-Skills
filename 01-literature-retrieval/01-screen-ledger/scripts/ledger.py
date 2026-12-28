@@ -1,4 +1,4 @@
-"""Screen Ledger 1.0: deterministic accounting for an agent's evidence judgments."""
+"""Screen Ledger 2.0: deterministic accounting for an agent's evidence judgments."""
 import argparse
 import json
 import re
@@ -71,6 +71,7 @@ def assess(row, must, prefer, base):
     marks = verify(row, base)
     require('hold' not in row or text(row['hold']), f'{rid}: hold needs an explanation')
     checks = row['checks']
+    require(isinstance(checks, dict), f'{rid}: checks must be an object')
     require(set(checks) == set(must + prefer), f'{rid}: criteria differ: {set(checks)^set(must+prefer)}')
     for key, code in checks.items():
         require(isinstance(code, str) and re.fullmatch(r'(?:\?|[+!\-][1-9]\d*(?:,[1-9]\d*)*)', code),
@@ -78,7 +79,9 @@ def assess(row, must, prefer, base):
         if code != '?':
             refs = set(map(int, code[1:].split(',')))
             require(max(refs) <= len(marks), f'{rid}/{key}: bad evidence reference')
-            require(code[0] != '!' or len(refs) >= 2, f'{rid}/{key}: give both conflict sources')
+            if code[0] == '!':
+                distinct = {tuple(norm(s) for s in row['evidence'][j-1][:2]) for j in refs}
+                require(len(distinct)>=2, f'{rid}/{key}: give both conflict sources')
     def keys(pool, signs):
         return [k for k in pool if checks[k][0] in signs]
     failed = keys(must, '-')
@@ -96,6 +99,7 @@ def assess(row, must, prefer, base):
 
 
 def run(plan, base=Path('.')):
+    source.cache_clear()
     require(text(plan.get('question')) and text(plan.get('case_id')), 'need question and case_id')
     must, prefer = plan['must'], plan.get('prefer', [])
     require(isinstance(must, list) and must and isinstance(prefer, list), 'need nonempty must list; prefer is a list')
@@ -120,7 +124,7 @@ def run(plan, base=Path('.')):
         r = by_id[rid]
         target = r['duplicate_of']
         require(target in core and text(r.get('basis')), f'{rid}: need canonical id and duplicate basis')
-        require('checks' not in r and 'evidence' not in r, f'{rid}: do not discard distinct evidence in duplicate')
+        require(not {'checks','evidence','hold','next'}.intersection(r), f'{rid}: do not discard distinct evidence in duplicate')
         duplicates.append(dict(r, decision='duplicate', inherits=core[target]['decision']))
     def order(r):
         return (-r['points'], -r['must_hits'], len(r['unresolved']), r['id'])
