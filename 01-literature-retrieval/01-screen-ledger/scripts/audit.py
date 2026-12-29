@@ -1,7 +1,5 @@
-"""Screen Ledger 2.1: join all export rows to evidence decisions and replayed queries."""
+"""Screen Ledger 2.0: join all export rows to evidence decisions and replayed queries."""
 import argparse
-from bisect import bisect_left, bisect_right
-from math import log2
 import json
 import re
 import sys
@@ -64,51 +62,6 @@ def contrast(actual, kept, queue, excluded):
                 coverage=len(kept & actual)/len(kept) if kept else None)
 
 
-def rank_bounds(report):
-    """Score-only outer bounds; no assumptions about how ties will resolve."""
-    k = report['protocol']['k']
-    pool = [r for r in report['rows'] if r['decision'] in ('keep','review')]
-    floors = sorted(r['points'] for r in pool if r['decision']=='keep')
-    ceilings = sorted(r['ceiling'] for r in pool)
-    bounds = {}
-    for r in pool:
-        # Count only strictly superior confirmed floors in the best case.
-        best = 1 + len(floors) - bisect_right(floors, r['ceiling'])
-        # Include all contenders tied with the floor, including this record itself.
-        worst = len(ceilings) - bisect_left(ceilings, r['points'])
-        bounds[r['id']] = dict(best=best, worst=worst, conditional=r['decision']=='review',
-            guaranteed=r['decision']=='keep' and worst<=k, outside=best>k,
-            needs=r['unresolved'], hold=r.get('hold'))
-    return bounds
-
-
-def evaluate(report, benchmark):
-    """Optional post-ranking comparison on a complete, independently judged pool."""
-    if benchmark is None:
-        return None
-    pool = {r['id'] for r in report['rows'] if r['decision']!='duplicate'}
-    grades = benchmark['grades']
-    require(text(benchmark['at']) and isinstance(grades,dict) and set(grades)==pool,
-            'provide anchored grades for all representatives')
-    require(all(type(x) is int and 0<=x<=5 for x in grades.values()),'expected integer grades 0..5')
-    baseline = benchmark['baseline']
-    require(unique(baseline,'baseline')==pool,'baseline must permute the representative pool')
-    k = min(report['protocol']['k'],len(pool))
-    positive = {rid for rid,v in grades.items() if v>0}
-    def dcg(ids):
-        return sum((2**grades[rid]-1)/log2(i+2) for i,rid in enumerate(ids[:k]))
-    ideal = dcg(sorted(pool,key=grades.get,reverse=True))
-    def metrics(ids):
-        top = ids[:k]
-        found = positive.intersection(top)
-        return dict(top=top,hits=sorted(found),missed=sorted(positive-found),unfilled=k-len(top),
-                    precision_at_k=len(found)/k if k else None,
-                    recall_at_k=len(found)/len(positive) if positive else None,
-                    ndcg_at_k=dcg(top)/ideal if ideal else None)
-    return dict(at=benchmark['at'],effective_k=k,grades=grades,baseline=metrics(baseline),
-                screened=metrics(report['ranked']))
-
-
 def audit(spec, plan, base=Path('.')):
     raw = spec['docs']
     ids = unique([d['id'] for d in raw], 'snapshot docs')
@@ -161,11 +114,6 @@ def audit(spec, plan, base=Path('.')):
             by_id[rid]['query_hits'].append(q['query']['id'])
         q['audit'] = contrast(hits,kept,queue,excluded)
         q['incremental_kept'] = sorted((hits-combined) & kept)
-        q['incremental_review'] = sorted((hits-combined) & queue)
-        q['incremental_excluded'] = sorted((hits-combined) & excluded)
-        missing = kept - hits
-        q['miss_diagnostics'] = [dict(item, representative=canonical[item['id']]) for item in q['log']
-                                 if canonical[item['id']] in missing]
         combined |= hits
     union = contrast(combined,kept,queue,excluded) if queries else None
     if union:
@@ -183,12 +131,7 @@ def audit(spec, plan, base=Path('.')):
             rule='points' if a['points']!=b['points'] else 'fewer_unknowns' if len(a['unresolved'])!=len(b['unresolved']) else 'stable_id',
             only_here=[k for k in prefs if a['checks'][k][0]=='+' and b['checks'][k][0]!='+'],
             only_next=[k for k in prefs if b['checks'][k][0]=='+' and a['checks'][k][0]!='+'])
-    flags = identity_checks(docs,canonical)
-    for flag in flags:
-        for rid in flag['ids']:
-            if rid in canonical: reasons[canonical[rid]].append(flag['kind'])
-    report.update(rank_bounds=rank_bounds(report), evaluation=evaluate(report,spec.get('benchmark')),
-                  queries=queries, query_union=union, identity_checks=flags,
+    report.update(queries=queries, query_union=union, identity_checks=identity_checks(docs,canonical),
                   preference_sensitivity=changes, recheck={k:reasons[k] for k in sorted(reasons)})
     return report
 
@@ -198,17 +141,14 @@ def review_table(report):
         return ' '.join(str(v).split()).replace('|','\\|')
     lines=['# '+cell(report['protocol']['question']), '',
            'Top-k: '+', '.join(map(cell,report['top_k'])), '',
-           '|ID|Representative|Decision|Rank [bounds]|Points / ceiling|Evidence & reason|Check next|',
+           '|ID|Representative|Decision|Rank|Points / ceiling|Evidence & reason|Check next|',
            '|---|---|---|---|---|---|---|']
     for r in report['rows']:
         cites='; '.join(e[0]+': '+e[1] for e in r.get('evidence',[]))
         evidence=r.get('reason',r.get('basis',''))+' '+cites
         points=f"{r['points']} / {r['ceiling']}" if 'points' in r else '-'
         flags=report['recheck'].get(r['id'],[])
-        bound=report['rank_bounds'].get(r['id'])
-        rank=str(r.get('rank','-'))
-        if bound:rank+=f" [{bound['best']},{bound['worst']}]"
-        fields=[r['id'],r['canonical_id'],r['decision'],rank,points,evidence,
+        fields=[r['id'],r['canonical_id'],r['decision'],r.get('rank','-'),points,evidence,
                 ' '.join(flags+[r.get('next','')])]
         lines.append('| '+' | '.join(map(cell,fields))+' |')
     return '\n'.join(lines)+'\n'

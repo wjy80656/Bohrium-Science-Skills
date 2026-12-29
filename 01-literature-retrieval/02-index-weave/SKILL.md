@@ -17,7 +17,7 @@ description: 多数据库联合检索。处理异构学术数据库响应、标�
 
 ## 在实际数据上复算
 
-从原始记录提取字段生成 `work.json`，保留记录 ID 与来源文件、行号的对应关系。
+先将数据库响应拆成记录，再生成 `work.json`。`databases` 列出各库的 `id`、`query` 和 `status`。`rows` 中每行保留唯一的 `id`、库标识 `db`、来源定位 `at` 和原始字段对象 `raw`。按字段指定来源顺序时使用 `priority`。
 
 ```sh
 python3 -B merge.py work.json report.json
@@ -28,9 +28,3 @@ python3 -B merge.py work.json report.json
 **字段级选择。** 每个字段按 `priority` 逐库优先，其余按库名、原行 ID 稳定决胜。`selected` 和 `alternatives` 同时保留字段名、原值、映射值、库和定位。单独保存在线、印刷和通用年份。`overlap` 给出两两交集，`only_observed_here` 是相对于本批成功观察结果的独有集合。
 
 该工具归并已取得的响应，不发请求。`review`、`invalid` 和失败库先复核再发布。同名提示不覆盖拼写差异。将输入行逆序重跑，比较代表 ID 和选中值。再移除一个库检验独有项。
-
-### 原始响应与跨库补全
-
-保留 `databases` 中的实际检索式和状态。除 `rows` 外，可传 `pages` 数组，每页含 `id,db,at,status,format,body`。`at` 填原文件路径，`body` 直接放已获准的响应对象。`crossref` 接受 `message.items` 或单条 `message`，`europepmc` 读取 `resultList.result`。同一页不要同时手工拆行。行 ID 为 `页ID:零基序号`，证据定位追加原始 JSON 指针。未知结构进入 `failed_pages`，成功返回空数组则是零命中。不要将两者合并。
-
-对照 `additional_ids`（相对该库由其他库补充的作品）和 `fields_from_other_databases`（已有作品补齐的字段）。若同一原行的 DOI 或 PMID 别名冲突，保留候选值，暂停该行自动归并。按原响应核对再重跑。最后核算各库的原行数、代表集并集与每个簇的成员数。不把补齐字段数当作新增论文数。
